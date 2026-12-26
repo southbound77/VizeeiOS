@@ -5,10 +5,13 @@ const pics = {}, fonts = new Set();
 VZ.name = i => A.names[i - 1] || "";
 VZ.text = n => A.text[n.split("/").pop()] || "";
 VZ.canvas = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, w); c.height = Math.max(1, h); c.getContext("2d", { willReadFrequently: w * h <= 65536 }); return c; };
-VZ.picture = n => { if (n === "song:art" ? !VZ.art : !pics[n.split("/").pop()]) return null; const s = n === "song:art" ? VZ.art : pics[n.split("/").pop()]; const c = VZ.canvas(s.width, s.height); c.getContext("2d").drawImage(s, 0, 0); return c; };
+VZ.picture = n => { if (n.startsWith("local:")) { const s = VZ.local && VZ.local[n.slice(6)]; if (!s) return null; const c = VZ.canvas(s.width, s.height); c.getContext("2d").drawImage(s, 0, 0); return c; } if (n === "song:art" ? !VZ.art : !pics[n.split("/").pop()]) return null; const s = n === "song:art" ? VZ.art : pics[n.split("/").pop()]; const c = VZ.canvas(s.width, s.height); c.getContext("2d").drawImage(s, 0, 0); return c; };
 VZ.hasFont = p => fonts.has(p);
 VZ.setPixels = (c, p, o, s, x, y, w, h) => { const d = new ImageData(w, h), q = d.data; for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) { const v = p[o + j * s + i]; q[k] = v >> 16 & 255; q[k + 1] = v >> 8 & 255; q[k + 2] = v & 255; q[k + 3] = v >>> 24; } c.getContext("2d").putImageData(d, x, y); };
 VZ.getPixels = (c, p, o, s, x, y, w, h) => { const q = c.getContext("2d").getImageData(x, y, w, h).data; for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) p[o + j * s + i] = q[k + 3] << 24 | q[k] << 16 | q[k + 1] << 8 | q[k + 2]; };
+// drawing one picture onto another, stretched smoothly. These live here because TeaVM can rename a "var" inside @JSBody onto a parameter
+VZ.copy = (d, s, x, y, w, h, dw, dh) => { const g = d.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(s, x, y, w, h, 0, 0, dw, dh); };
+VZ.img = (c, s, x, y, w, h) => { const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(s, x, y, w, h); };
 const css = v => `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${(v >>> 24) / 255})`;
 VZ.fill = (c, v, m) => { const g = c.getContext("2d"); if (m < 2) g.clearRect(0, 0, c.width, c.height); if (m > 0) { g.fillStyle = css(v); g.fillRect(0, 0, c.width, c.height); } };
 VZ.textAt = (c, s, x, y, f, v, a) => { const g = c.getContext("2d"); g.font = f; g.fillStyle = css(v); g.textAlign = ["left", "center", "right"][a]; g.fillText(s, x, y); };

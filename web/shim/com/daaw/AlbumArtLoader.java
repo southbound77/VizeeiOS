@@ -6,7 +6,7 @@ public final class AlbumArtLoader {
   public static void q(final Uri uri,final String artPath,final String name,final InterfaceC7381pY cb,int i,int i2,final int flags,final int color,final C6265lY key){
     int a=i2,c=i; if(c<2)c=Math.max(2,Math.max(i,i2)); final int w=c; if(a<2)a=Math.max(2,Math.max(w,a)); final int h=a;
     com.southbound.vizeeweb.Main.later(()->{ String text=uri==null?"":uri.toString(); BitmapRef ref=null;
-      try { Bitmap b=text.isEmpty()?null:BitmapFactory.named("song:art"); if(b!=null) ref=new BitmapRef(b); else { String path=(flags&4)!=0?"file://":artPath; int res=AbstractC4152e10.a(path); if(res>0) b=BitmapFactory.named(com.southbound.vizeeweb.Res.name(res)); else b=letters(name,w,h,flags,color);
+      try { Bitmap b=text.isEmpty()?null:BitmapFactory.named("song:art"); if(b!=null) ref=new BitmapRef(b); else { String path=(flags&4)!=0?"file://":artPath; int res=AbstractC4152e10.a(path); if(path!=null&&path.startsWith("local:")) b=BitmapFactory.named(path); else if(res>0) b=BitmapFactory.named(com.southbound.vizeeweb.Res.name(res)); if(b==null&&res<=0) b=letters(name,w,h,flags,color);
         ref=b==null?null:new BitmapRef(AbstractC2975Zm.d(b,key,new C7027oF0(null),new C7027oF0(null))); } } catch(Throwable t){ System.out.println("picture "+artPath+": "+t); }
       cb.b(ref==null?new BitmapRef(null):ref,text,artPath); }); }
   private static Bitmap letters(String n,int w,int h,int flags,int color){ if(n==null||n.length()==0)return null; float[] f=new float[3]; AbstractC6338ln.g(color,f); if(f[2]>0.99f)f[1]=1; int al=Color.alpha(color); float e=XS0.e(n.charAt(0))*360f+((flags&1)!=0?15:0),v=f[2];

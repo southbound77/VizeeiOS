@@ -6,7 +6,7 @@ public class Bitmap { public enum Config{ALPHA_8,RGB_565,ARGB_4444,ARGB_8888} pu
   @JSBody(params={"w","h"},script="return VZ.canvas(w,h);") static native JSObject make(int w,int h);
   @JSBody(params={"c","p","o","s","x","y","w","h"},script="VZ.setPixels(c,p,o,s,x,y,w,h);") static native void put(JSObject c,@JSByRef int[] p,int o,int s,int x,int y,int w,int h);
   @JSBody(params={"c","p","o","s","x","y","w","h"},script="VZ.getPixels(c,p,o,s,x,y,w,h);") static native void take(JSObject c,@JSByRef int[] p,int o,int s,int x,int y,int w,int h);
-  @JSBody(params={"d","s","x","y","w","h","dw","dh"},script="var g=d.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(s,x,y,w,h,0,0,dw,dh);") static native void copy(JSObject d,JSObject s,int x,int y,int w,int h,int dw,int dh);
+  @JSBody(params={"d","s","x","y","w","h","dw","dh"},script="VZ.copy(d,s,x,y,w,h,dw,dh);") static native void copy(JSObject d,JSObject s,int x,int y,int w,int h,int dw,int dh);
   public static Bitmap createBitmap(int w,int h,Config k){return new Bitmap(make(w,h),w,h);}
   public static Bitmap createBitmap(int[] p,int o,int s,int w,int h,Config k){Bitmap b=createBitmap(w,h,k);put(b.c,p,o,s,0,0,w,h);return b;}
   public static Bitmap createBitmap(Bitmap s,int x,int y,int w,int h){Bitmap b=createBitmap(w,h,null);copy(b.c,s.c,x,y,w,h,w,h);return b;}
