@@ -10,5 +10,5 @@ app() { # folder, sdk, target, platform
   plutil -convert binary1 "$a/Info.plist"; printf 'APPL????' > "$a/PkgInfo"
 }
 app out/Payload iphoneos arm64-apple-ios16.0 iPhoneOS
-app out/sim iphonesimulator arm64-apple-ios16.0-simulator iPhoneSimulator
+app out/sim iphonesimulator $(uname -m)-apple-ios16.0-simulator iPhoneSimulator
 (cd out && zip -qry Vizee.ipa Payload); ls -la out/Vizee.ipa; lipo -info out/Payload/Vizee.app/Vizee

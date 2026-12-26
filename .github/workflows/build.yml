@@ -2,13 +2,14 @@ name: Build IPA
 on: [push, workflow_dispatch]
 jobs:
   ipa:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26-intel, macos-26] } } # whichever GitHub has free
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - run: ios/build.sh
       - uses: actions/upload-artifact@v4
-        with: { name: Vizee-ipa, path: out/Vizee.ipa }
+        with: { name: "Vizee-ipa-${{ matrix.mac }}", path: out/Vizee.ipa }
       - name: Open it on the simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for d in v if 'iPhone 17' in d['name'] or 'iPhone 18' in d['name']))")
@@ -22,4 +23,4 @@ jobs:
           xcrun simctl spawn $UDID log show --last 4m --predicate 'process == "Vizee"' --style compact | tail -200 > shots/log.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: screenshots, path: shots }
+        with: { name: "screenshots-${{ matrix.mac }}", path: shots }
